@@ -77,12 +77,12 @@ export default function LoginPage(){
         setError("");
 
         try{
-            const {data} = await axios.post(`${API_BASE_URL}/auth.login`, form);
+            const {data} = await axios.post(`${API_BASE_URL}/auth/login`, form);
             console.log("Login successful:", data);
             setSuccess(data.message);
             setForm(initialForm);
 
-            navigate("/", { state: { email: form.email } });
+            navigate("/my-page", { state: { email: form.email } });
 
         }catch(err){
             const res= err.response?.data;
