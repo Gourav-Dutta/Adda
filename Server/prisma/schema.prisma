@@ -8,29 +8,38 @@ datasource db {
 }
 
 model User {
-  id       Int    @id @default(autoincrement())
-  name     String
-  email    String @unique
-  phone_no String
-  password String
-  isVerified Boolean @default(false)
-  updated_at DateTime @updatedAt
-  created_at DateTime @default(now())
-  sessions session[]
-  otps Otp[]
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  phone_no     String
+  password     String
+  bio          String?
+  isVerified   Boolean   @default(false)
+  last_seen_at DateTime?
+  updated_at   DateTime  @updatedAt
+  created_at   DateTime  @default(now())
+
+  sessions   Session[]
+  otps       Otp[]
+  chats_as_a Chat[]    @relation("ChatUserA")
+  chats_as_b Chat[]    @relation("ChatUserB")
+  messages   Message[]
 }
 
-model session {
-  id  Int @id @default(autoincrement())
-  user_id Int
-  refresh_token String
-  ip_address String
-  user_agent String
-  revoked Boolean @default(false)
-  updated_at DateTime @updatedAt
-  created_at DateTime @default(now())
+model Session {
+  id            Int      @id @default(autoincrement())
+  user_id       Int
+  refresh_token String   
+  ip_address    String
+  user_agent    String
+  revoked       Boolean  @default(false)
+  updated_at    DateTime @updatedAt
+  created_at    DateTime @default(now())
 
-  user User @relation(fields: [user_id], references: [id])
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, revoked])
+  @@map("session")
 }
 
 model Otp {
@@ -38,7 +47,42 @@ model Otp {
   user_id    Int
   email      String   @unique
   otp_code   String
+  attempts   Int      @default(0)
   expires_at DateTime
   created_at DateTime @default(now())
-  user       User @relation(fields: [user_id], references: [id])
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+// One row per pair of people. Always store the smaller user id in user_a_id.
+// The Chat row is created once, the first time they ever talk, and every later conversation reuses it. Only the Message table grow
+model Chat {
+  id              Int       @id @default(autoincrement())
+  user_a_id       Int
+  user_b_id       Int
+  last_message_at DateTime?
+  created_at      DateTime  @default(now())
+
+  user_a   User      @relation("ChatUserA", fields: [user_a_id], references: [id], onDelete: Cascade)
+  user_b   User      @relation("ChatUserB", fields: [user_b_id], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([user_a_id, user_b_id])
+  @@index([user_b_id])
+}
+
+model Message {
+  id         Int       @id @default(autoincrement())
+  chat_id    Int
+  sender_id  Int
+  content    String
+  read_at    DateTime?
+  edited_at  DateTime?
+  deleted_at DateTime?
+  created_at DateTime  @default(now())
+
+  chat   Chat @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [sender_id], references: [id])
+
+  @@index([chat_id, id])
 }
