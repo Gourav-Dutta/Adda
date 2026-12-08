@@ -2,43 +2,61 @@
 import {z} from 'zod'
 
 
-async function testDatabase(req, res) {
+async function getUserByEmail(req, res) {
   try {
-    const user = await db.orm.public.User.create({
-      name: "Gourav Dutta",
-      email: "gourav@example.com",
-      phone: "9876543210",
-      passwordHash: "test-password-hash",
-    });
+      const userEmail = req.body.email;
 
-    console.log("Query run");
-    console.log(user);
+      const user = await prisma.user.findUnique({
+        where: {
+          email: userEmail
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true
+        }
+      });
 
-    return res.status(201).json({
-      msg: "User inserted successfully",
+      if(!user){
+        return res.status(404).json({
+          msg: "No user find with this email",
+        });
+      };
+
+    return res.status(200).json({
+      msg: "User found successfully",
       data: user,
     });
   } catch (error) {
-    console.error("Error creating user:", error);
+    console.error("Error finding user:", error);
 
     return res.status(500).json({
-      msg: "Failed to create user",
+      msg: "Failed to find user",
     });
   }
 }
 
 
-async function getData(req, res){
+async function getAllUser(req, res){
   try{
-    const users = await db.orm.public.User
-    .select("id", "name")
-    .all();
+    const users = await prisma.user.findAll({
+      select:{
+        id: true,
+        name: true,
+        email: true
+      }
+    });
+    if(!users){
+      return res.status(404).json({
+        msg: "No user found",
+      });
+    };
     return res.status(200).json({
       msg: 'Data get',
       data: users
     })
   }catch (error) {
-    console.error("Error creating user:", error);
+    console.error("Error fetching user:", error);
 
     return res.status(500).json({
       msg: "Failed to get user",
@@ -48,23 +66,11 @@ async function getData(req, res){
 
 
 
-const userSchema = z.object({
-  name: z.string().min(1, "Providing your name is a must"),
-  
-})
-
-
-
-// async function completProfile(req, res){
-//   try{
-
-//   }
-// }
 
 
 export {
-  testDatabase as test,
-  getData as getUsers
+  getUserByEmail as getUser,
+  getAllUser as getAllUsers
 };
 
 
