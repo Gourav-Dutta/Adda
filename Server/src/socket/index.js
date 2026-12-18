@@ -10,7 +10,7 @@ const sendSchema = z.object({
 });
 const chatSchema = z.object({ chatId: z.number().int().positive() });
 
-const room = (userId) => `user:${userId}`;
+const room = (userId) => `user:${userId}`;   // user:<id>
 
 async function getMyChat(chatId, me) {
   const chat = await prisma.chat.findUnique({ where: { id: chatId } });

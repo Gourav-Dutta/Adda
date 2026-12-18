@@ -7,7 +7,8 @@ import {authMiddleware} from "../middleware/auth.middleware.js";
 const chatRoute = Router();
 chatRoute.use(authMiddleware);
 chatRoute.post("/open-chat", chatController.openChat);
-// chatRoute.get("/get-chats", chatController.getChats);
+chatRoute.get("/chats/:chatId/messages", chatController.getMessages);
+chatRoute.get("/chats", chatController.listChats);
 
 
 

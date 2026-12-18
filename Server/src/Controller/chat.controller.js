@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { prisma } from "../utils/db.js";
-import { chatKey, isMember } from "../utils/chat.js";
+import { chatKey, isMember } from "../service/chat.js";
 
 const userSelect = { id: true, name: true, bio: true, last_seen_at: true };
 
