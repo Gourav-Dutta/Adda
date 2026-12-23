@@ -114,6 +114,30 @@ export const searchUsers = wrap(async (req, res) => {
 
 
 
+export const UpdateUserProfile = wrap(async (req, res) => {
+  const userId = req.user.id;
+  const {name, bio} =req.body;
+  console.log("Updating user profile for userId:", userId, "with name:", name, "and bio:", bio);
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: {id: userId},
+    data: {name, bio},
+    select: {id: true, name: true, bio: true, email: true}
+  });
+
+  return res.status(200).json({
+    message: "User profile updated successfully",
+    data: updatedUser
+  });
+})
+
+
 
 // async function getUserByEmail(req, res) {
 //   try {
