@@ -6,6 +6,7 @@ import LoginPage from "./views/LoginPage";
 import UserPage from "./views/UserPage";
 import TestSocket from "./views/TestConnection";
 import ChatPage from "./views/ChatPage";
+import EditProfilePage from "./views/EditProfilePage";
 import ProtectedRoute from "./components/ProductedRoutes";
 
 
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
     {
         path: "/chat",
         element: <ProtectedRoute><ChatPage /></ProtectedRoute> 
+    },
+    {
+        path: "/edit-profile",
+        element: <ProtectedRoute><EditProfilePage /></ProtectedRoute>
     }
 ])
 

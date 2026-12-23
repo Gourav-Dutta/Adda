@@ -29,6 +29,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const { data } = await api.post("/auth/login", credentials);
+    console.log("Login successful:", data.user);
     setAccessToken(data.accessToken);
     setUser(data.user);
   }, []);
@@ -45,6 +46,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
+    () => ({ user, loading, login, logout, setUser }),
+    [user, loading, login, logout, setUser],
     () => ({ user, loading, login, logout }),
     [user, loading, login, logout],
   );
