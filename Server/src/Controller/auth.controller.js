@@ -309,7 +309,7 @@ async function rotationRefreshToken(req, res) {
         message: "User not found",
       });
     }
-
+    const { password: _password, ...userWithoutPassword } = user;
     const newRefreshToken = generateRefreshToken();
     const newRefreshTokenHash = hashRefreshToken(newRefreshToken);
 
@@ -340,6 +340,7 @@ async function rotationRefreshToken(req, res) {
     return res.status(200).json({
       message: "Access token refreshed successfully",
       accessToken,
+      user: userWithoutPassword,
       session: session,
     });
   } catch (error) {

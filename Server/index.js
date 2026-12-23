@@ -5,10 +5,14 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import http from "http";
-import { Server } from "socket.io";
-
+import { initSocket } from "./src/socket/index.js";
+// import { Server } from "socket.io";
+// import WebSocketServer from "ws";
+// import { WebSoketServer } from "ws";
 import { authRoute } from "./src/routes/auth.route.js";
 import { testRoute } from "./src/routes/testDatabase.route.js";
+import { userRoute } from "./src/routes/user.route.js";
+import { chatRoute } from "./src/routes/chat.route.js";
 
 dotenv.config();
 
@@ -28,6 +32,13 @@ app.use(cors({
 // HTTP routes
 app.use("/api/auth", authRoute);
 app.use("/api/test", testRoute);
+app.use("/api/user", userRoute);
+app.use("/api/chat", chatRoute);
+
+// Alternative root handler retained without affecting the active handler:
+// app.get("/", (req, res)=> {
+//   res.send("Hello from khanakhoj server");
+// });
 
 app.get("/", (req, res) => {
     res.send("Hello from khanakhoj server");
@@ -36,8 +47,13 @@ app.get("/", (req, res) => {
 // Create HTTP server
 const httpServer = http.createServer(app);
 
-// Attach Socket.IO to HTTP server
-const io = new Server(httpServer, {
+// Attach Socket.IO to HTTP server using the shared socket initializer.
+const io = initSocket(httpServer);
+
+/*
+// Alternative direct Socket.IO setup:
+// import { Server } from "socket.io";
+const directIo = new Server(httpServer, {
     cors: {
         origin: "http://localhost:5173",
         methods: ["GET", "POST"],
@@ -45,18 +61,16 @@ const io = new Server(httpServer, {
     }
 });
 
-// Socket connection
-io.on("connection", (socket) => {
-
+directIo.on("connection", (socket) => {
     console.log("User connected:", socket.id);
 
     socket.on("disconnect", () => {
         console.log("User disconnected:", socket.id);
     });
-
 });
 
-// Export socket instance
+// export { directIo };
+*/
 export { io };
 
 // Start server
